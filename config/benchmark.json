@@ -1,0 +1,59 @@
+{
+  "protocolVersion": 1,
+  "status": "initial_values_to_validate_in_pilot",
+  "mechanisms": ["pow", "pos", "poa"],
+  "finalRepetitionsPerMechanism": 100,
+  "workload": {
+    "newBlocksPerMeasurement": 100,
+    "userTransactionsPerBlock": 10,
+    "identicalTransactionDataWithinRound": true,
+    "separateDataCopyPerMechanism": true,
+    "freshChainPerMeasurement": true,
+    "countGenesisAsWorkload": false,
+    "includeRewardTransactions": false
+  },
+  "participants": {
+    "count": 3,
+    "posStakes": [100, 200, 300]
+  },
+  "pow": {
+    "difficulty": 3,
+    "difficultyUnit": "leading_hexadecimal_zeros"
+  },
+  "randomness": {
+    "transactionGenerator": "xorshift32",
+    "stateBits": 32,
+    "shifts": [13, 17, 5],
+    "finalBaseSeed": 20261210,
+    "pilotBaseSeed": 20271210,
+    "seedIncrementPerRound": 1,
+    "producerRandomnessIndependentOfWorkload": true
+  },
+  "measurement": {
+    "wallTimeApi": "process.hrtime.bigint",
+    "cpuTimeApi": "process.cpuUsage",
+    "start": "before_first_block_producer_selection",
+    "end": "after_last_new_block_is_appended",
+    "include": [
+      "producer_selection",
+      "block_construction",
+      "consensus_processing",
+      "new_block_validation",
+      "block_append"
+    ],
+    "exclude": [
+      "module_loading",
+      "transaction_preparation_and_copying",
+      "genesis_creation",
+      "validator_and_authority_initialization",
+      "warmup",
+      "full_chain_validation",
+      "csv_writing",
+      "console_output"
+    ],
+    "fullChainValidation": "after_timing",
+    "consoleOutputDuringTiming": false,
+    "cpuTimeInterpretation": "processing_cost_proxy",
+    "reportCpuTimeAsJoules": false
+  }
+}
