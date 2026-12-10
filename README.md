@@ -1,3 +1,30 @@
+# PoW, PoS and PoA Benchmark
+
+Course project for Blockchain tehnologija i kriptovalute at FERIT Osijek.
+
+Students: Filip Kampić and Leonardo Tomlinović.
+
+## Project goal
+
+Compare the execution time and CPU time of PoW, PoS and PoA
+models under equivalent workloads, using 100 measurements per model.
+
+## Source code attribution
+
+This project is based on the laboratory repository:
+https://github.com/msvarcmajer/mechanism
+
+The original package metadata also references BlockchainJS:
+https://github.com/schefa/BlockchainJS
+
+Unmodified laboratory baseline:
+- Commit: a351586
+- Git tag: baseline
+
+Our project-specific changes are developed on the development branch.
+
+## Original project documentation
+
 # BlockchainJS
 
 This project is an implementation of the essence of a Blockchain. It demonstrates the main aspects and the challenge of a Blockchain as a distributed ledger.
