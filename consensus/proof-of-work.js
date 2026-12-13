@@ -9,8 +9,9 @@ const SHA256 = require('crypto-js/sha256');
  * Example of PoW in real world: Bitcoin, Ethereum
  */
 class ProofOfWork {
-    constructor(block) {
+    constructor(block, { silent = false } = {}) {
         this.block = block; 
+        this.silent = silent;
         this.block.hash = this.calculateHash();
     }
     
@@ -26,7 +27,9 @@ class ProofOfWork {
             this.block.nonce++;
             this.block.hash = this.calculateHash();
         }
-        console.log("Block mined:"+this.block.hash);
+        if (!this.silent) {
+            console.log("Block mined:"+this.block.hash);
+        }
         return this.block;
     }
 }

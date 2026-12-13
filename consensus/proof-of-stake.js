@@ -1,8 +1,9 @@
 const SHA256 = require('crypto-js/sha256');
 
 class ProofOfStake {
-    constructor(block) {
+    constructor(block, { silent = false } = {}) {
         this.block = block;
+        this.silent = silent;
         this.validators = [];
     }
 
@@ -43,7 +44,9 @@ class ProofOfStake {
     
     generateBlock() {
         this.block.hash = this.calculateHash();
-        console.log("Block created by:"+this.block.validator);
+        if (!this.silent) {
+            console.log("Block created by:"+this.block.validator);
+        }
         return this.block;
     }
 }

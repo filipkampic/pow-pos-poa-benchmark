@@ -6,8 +6,12 @@ const ProofOfStake = require('../consensus/proof-of-stake.js');
 const ProofOfAuthority = require('../consensus/proof-of-authority.js');
 
 class Blockchain {
-    constructor (consensus) {
+    constructor (consensus, 
+        { silent = false, includeRewardTransactions = true } = {}
+    ) {
         this.consensus = consensus;
+        this.silent = silent;
+        this.includeRewardTransactions = includeRewardTransactions;
         this.chain = [this.createGenesisBlock()];
         this.pendingTransactions = [];
         this.participants = [];
@@ -28,21 +32,25 @@ class Blockchain {
         if (['pow','pos'].includes(this.consensus)){
             
             if (this.consensus == 'pow') {
-                let algorithm = new ProofOfWork(block);
+                let algorithm = new ProofOfWork(block, { silent: this.silent });
                 block = algorithm.generateBlock(difficulty);
             } else if (this.consensus == 'pos') {
-                let algorithm = new ProofOfStake(block);
+                let algorithm = new ProofOfStake(block, { silent: this.silent });
                 block.validator = minerAddress;
                 block = algorithm.generateBlock();
             }
 
             block.block = this.chain.length;
             this.chain.push(block);
-            this.pendingTransactions = [
-                new Transaction(null, minerAddress, this.miningReward)
-            ]
+            if (this.includeRewardTransactions) {
+                this.pendingTransactions = [
+                    new Transaction(null, minerAddress, this.miningReward)
+                ]
+            } else {
+                this.pendingTransactions = [];
+            }
         } else if (this.consensus == 'poa'){ 
-            let algorithm = new ProofOfAuthority(block);
+            let algorithm = new ProofOfAuthority(block, { silent: this.silent });
             block.validator = minerAddress;
             block = algorithm.generateBlock();
             block.block = this.chain.length;
@@ -87,28 +95,34 @@ class Blockchain {
             
             switch (this.consensus) {
                 default: case 'pow':
-                    consensusAlgorithm = new ProofOfWork(copiedBlock);
+                    consensusAlgorithm = new ProofOfWork(copiedBlock, { silent: this.silent });
                     break;
                 case 'pos':
-                    consensusAlgorithm = new ProofOfStake(copiedBlock);
+                    consensusAlgorithm = new ProofOfStake(copiedBlock, { silent: this.silent });
                     break;
                 case 'poa':
-                    consensusAlgorithm = new ProofOfAuthority(copiedBlock);
+                    consensusAlgorithm = new ProofOfAuthority(copiedBlock, { silent: this.silent });
                     break;
             } 
 
             if(currentBlock.hash !== consensusAlgorithm.calculateHash()) {
-                console.log("Block "+ currentBlock.block + " is invalid!");
+                if (!this.silent) {
+                    console.log("Block "+ currentBlock.block + " is invalid!");
+                }
                 validChain = false;
             }
             if (currentBlock.previousHash !== previousBlock.hash) {
-                console.log("Block "+ currentBlock.block + " is invalid!");
+                if (!this.silent) {
+                    console.log("Block "+ currentBlock.block + " is invalid!");
+                }
                 validChain = false;
             }
         }
-        if(validChain){
+        if(validChain && !this.silent){
             console.log("Blockchain is valid.");
         }
+
+        return validChain;
     }
 
 }

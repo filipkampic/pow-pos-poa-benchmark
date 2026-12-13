@@ -9,8 +9,9 @@ const SHA256 = require('crypto-js/sha256');
  * Example of PoA in real world: Parity Ethereum
  */
 class ProofOfAuthority {
-    constructor(block) { 
+    constructor(block, { silent = false } = {}) { 
         this.block = block;
+        this.silent = silent;
     }
 
     calculateHash() {
@@ -19,7 +20,9 @@ class ProofOfAuthority {
 
     generateBlock() {
         this.block.hash = this.calculateHash();
-        console.log("Block generated:"+this.block.hash);
+        if (!this.silent) {
+            console.log("Block generated:"+this.block.hash);
+        }
         return this.block;
     }
 }
