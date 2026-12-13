@@ -84,7 +84,7 @@ class Blockchain {
         return balance;
     }
 
-    validationCheck() {
+    validationCheck(expectedPowDifficulty) {
         let consensusAlgorithm = null;
         let validChain = true;
         for (let i = 1; i < this.chain.length; i++) {
@@ -111,6 +111,18 @@ class Blockchain {
                 }
                 validChain = false;
             }
+
+            if (this.consensus === 'pow' && !consensusAlgorithm.meetsDifficulty(expectedPowDifficulty)) {
+                if (!this.silent) {
+                    console.log(
+                        "Block " + currentBlock.block +
+                        " does not meet PoW difficulty!"
+                    );
+                }
+
+                validChain = false;
+            }
+
             if (currentBlock.previousHash !== previousBlock.hash) {
                 if (!this.silent) {
                     console.log("Block "+ currentBlock.block + " is invalid!");

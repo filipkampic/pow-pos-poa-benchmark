@@ -12,7 +12,6 @@ class ProofOfWork {
     constructor(block, { silent = false } = {}) {
         this.block = block; 
         this.silent = silent;
-        this.block.hash = this.calculateHash();
     }
     
     /**
@@ -21,15 +20,42 @@ class ProofOfWork {
     calculateHash() {
         return SHA256(this.block.previousHash + this.block.timestamp + JSON.stringify(this.block.transactions) + this.block.nonce).toString();
     }
+
+    meetsDifficulty(expectedDifficulty = this.block.difficulty) {
+        if (!Number.isInteger(expectedDifficulty) ||
+            expectedDifficulty < 1 ||
+            expectedDifficulty > 64
+        ) { return false; }
+
+        return this.block.difficulty === expectedDifficulty
+            && typeof this.block.hash === 'string'
+            && this.block.hash.startsWith('0'.repeat(expectedDifficulty));
+    }
     
     generateBlock(difficulty) {
-        while(this.block.hash.substring(0,difficulty) !== Array(difficulty + 1).join("0")) {
+        if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 64) {
+            throw new RangeError(
+                'Difficulty must be an integer between 1 and 64.'
+            );
+        }
+
+        const target = '0'.repeat(difficulty);
+        this.block.difficulty = difficulty;
+
+        this.block.hashAttempts = 0;
+        this.block.hash = this.calculateHash();
+        this.block.hashAttempts++;
+
+        while (!this.block.hash.startsWith(target)) {
             this.block.nonce++;
             this.block.hash = this.calculateHash();
+            this.block.hashAttempts++;
         }
+
         if (!this.silent) {
             console.log("Block mined:"+this.block.hash);
         }
+
         return this.block;
     }
 }

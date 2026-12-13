@@ -36,7 +36,7 @@ console.timeEnd("Mining Block 3 Time");
  */
 console.log("\n"+"-".repeat(repeat_lines)+"\n"+"-".repeat(repeat_lines)) 
 console.log("Validation check...")
-blockchain.validationCheck();
+blockchain.validationCheck(difficulty);
 
 /**
  * Print balances
