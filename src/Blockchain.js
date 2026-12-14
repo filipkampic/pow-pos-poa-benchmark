@@ -26,6 +26,21 @@ class Blockchain {
         return this.chain[this.chain.length - 1];
     }
 
+    getNextAuthority() {
+        if (this.consensus !== 'poa') {
+            throw new Error(
+                'Authority selection is only available for PoA.'
+            );
+        }
+
+        const algorithm = new ProofOfAuthority(undefined, {
+            silent: this.silent,
+            authorities: this.participants
+        });
+
+        return algorithm.getAuthorityForBlock(this.chain.length);
+    }
+
     generateBlock(minerAddress, difficulty = 2) { 
         let block = new Block(Date.now(), this.pendingTransactions, this.getLatestBlock().hash);
         
@@ -53,10 +68,15 @@ class Blockchain {
                 this.pendingTransactions = [];
             }
         } else if (this.consensus == 'poa'){ 
-            let algorithm = new ProofOfAuthority(block, { silent: this.silent });
+            block.block = this.chain.length;
+
+            let algorithm = new ProofOfAuthority(block, { 
+                silent: this.silent,
+                authorities: this.participants
+            });
+
             block.validator = minerAddress;
             block = algorithm.generateBlock();
-            block.block = this.chain.length;
             this.chain.push(block);
             this.pendingTransactions = [];
         }
@@ -107,7 +127,10 @@ class Blockchain {
                     });
                     break;
                 case 'poa':
-                    consensusAlgorithm = new ProofOfAuthority(copiedBlock, { silent: this.silent });
+                    consensusAlgorithm = new ProofOfAuthority(copiedBlock, { 
+                        silent: this.silent ,
+                        authorities: this.participants
+                    });
                     break;
             } 
 
@@ -134,6 +157,23 @@ class Blockchain {
                     console.log(
                         "Block " + currentBlock.block +
                         " has an ineligible PoS validator!"
+                    );
+                }
+
+                validChain = false;
+            }
+
+            if (this.consensus === 'poa' && 
+                (
+                    !consensusAlgorithm.isAuthorized(currentBlock.validator) || 
+                    currentBlock.block !== i || 
+                    !consensusAlgorithm.isInTurn(currentBlock.validator, i)
+                )
+            ) {
+                if (!this.silent) {
+                    console.log(
+                        "Block " + currentBlock.block +
+                        " has an invalid PoA authority or turn!"
                     );
                 }
 

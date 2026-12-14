@@ -12,6 +12,9 @@ let authorities = Participants.nodes();
 console.log("-".repeat(repeat_lines))
 
 let blockchain = new Blockchain('poa');
+authorities.forEach(authority =>
+    blockchain.registerParticipant(authority)
+);
 console.log("Genesis Block 1 created")
 console.log("-".repeat(repeat_lines))
 
@@ -22,8 +25,8 @@ blockchain.createTransaction(new Transaction(Participants.accounts()[1][0],Parti
 
 console.log("-".repeat(repeat_lines))
 console.log('Creating Block 2...');
-let authority = authorities[Math.floor(Math.random() * Participants.nodes().length)][0];
-console.log('\nAuthority randomly chosen: ' + authority);
+let authority = blockchain.getNextAuthority();
+console.log('\nAuthority chosen in turn: ' + authority);
 blockchain.generateBlock(authority);
 
 console.log("-".repeat(repeat_lines))
@@ -32,8 +35,8 @@ blockchain.createTransaction(new Transaction(Participants.accounts()[1][0],Parti
 
 console.log("-".repeat(repeat_lines))
 console.log('Creating Block 3...');
-authority = authorities[Math.floor(Math.random() * Participants.nodes().length)][0];
-console.log('\nAuthority randomly chosen: ' + authority);
+authority = blockchain.getNextAuthority();
+console.log('\nAuthority chosen in turn: ' + authority);
 blockchain.generateBlock(authority);
 
 /**
