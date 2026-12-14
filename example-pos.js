@@ -20,6 +20,7 @@ nodes = ProofOfStake.setBalanceForNodes(Participants.nodes());
 nodes[0] = proofofstake.createValidator(nodes[0], 200);
 nodes[1] = proofofstake.createValidator(nodes[1], 100);
 proofofstake.validators.forEach(function(validator){
+    blockchain.registerParticipant(validator);
     console.log(validator[0] + " has a stake of " + validator[1]);
 });
 
@@ -31,15 +32,15 @@ blockchain.createTransaction(new Transaction(Participants.accounts()[1][0],Parti
 console.log("-".repeat(repeat_lines))
 console.log('Creating Block 2...');
 console.log('\nChoosing validator...');
-let validator = proofofstake.getValidatorWithMaxStake()[0];
-console.log("Validator with the highest stake chosen: " + validator)
+let validator = proofofstake.getValidatorByStake()[0];
+console.log("Validator chosen by stake: " + validator)
 blockchain.generateBlock(validator);
 
 console.log("-".repeat(repeat_lines))
 console.log('Creating Block 3...');
 console.log('\nChoosing validator...');
-validator = proofofstake.getValidatorWithMaxStake()[0];
-console.log("Validator with the highest stake chosen: " + validator);
+validator = proofofstake.getValidatorByStake()[0];
+console.log("Validator chosen by stake: " + validator);
 
 blockchain.generateBlock(validator);
 console.log('\nMiner of Block 2 is been rewarded...');

@@ -35,7 +35,10 @@ class Blockchain {
                 let algorithm = new ProofOfWork(block, { silent: this.silent });
                 block = algorithm.generateBlock(difficulty);
             } else if (this.consensus == 'pos') {
-                let algorithm = new ProofOfStake(block, { silent: this.silent });
+                let algorithm = new ProofOfStake(block, { 
+                    silent: this.silent,
+                    validators: this.participants
+                });
                 block.validator = minerAddress;
                 block = algorithm.generateBlock();
             }
@@ -98,7 +101,10 @@ class Blockchain {
                     consensusAlgorithm = new ProofOfWork(copiedBlock, { silent: this.silent });
                     break;
                 case 'pos':
-                    consensusAlgorithm = new ProofOfStake(copiedBlock, { silent: this.silent });
+                    consensusAlgorithm = new ProofOfStake(copiedBlock, { 
+                        silent: this.silent,
+                        validators: this.participants
+                    });
                     break;
                 case 'poa':
                     consensusAlgorithm = new ProofOfAuthority(copiedBlock, { silent: this.silent });
@@ -117,6 +123,17 @@ class Blockchain {
                     console.log(
                         "Block " + currentBlock.block +
                         " does not meet PoW difficulty!"
+                    );
+                }
+
+                validChain = false;
+            }
+
+            if (this.consensus === 'pos' && !consensusAlgorithm.isEligibleValidator(currentBlock.validator)) {
+                if (!this.silent) {
+                    console.log(
+                        "Block " + currentBlock.block +
+                        " has an ineligible PoS validator!"
                     );
                 }
 
