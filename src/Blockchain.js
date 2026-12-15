@@ -59,6 +59,9 @@ class Blockchain {
             }
 
             block.block = this.chain.length;
+            if (!this.validateNewBlock(block, difficulty)) {
+                throw new Error('New block validation failed.');
+            }
             this.chain.push(block);
             if (this.includeRewardTransactions) {
                 this.pendingTransactions = [
@@ -77,6 +80,9 @@ class Blockchain {
 
             block.validator = minerAddress;
             block = algorithm.generateBlock();
+            if (!this.validateNewBlock(block, difficulty)) {
+                throw new Error('New block validation failed.');
+            }
             this.chain.push(block);
             this.pendingTransactions = [];
         }
@@ -105,6 +111,54 @@ class Blockchain {
         }
 
         return balance;
+    }
+
+    validateNewBlock(block, expectedPowDifficulty) {
+        if (block.block !== this.chain.length || block.previousHash !== this.getLatestBlock().hash) {
+            return false;
+        }
+
+        let algorithm;
+
+        switch (this.consensus) {
+            case 'pow':
+                algorithm = new ProofOfWork(block, {
+                    silent: this.silent
+                });
+                break;
+            
+            case 'pos':
+                algorithm = new ProofOfStake(block, {
+                    silent: this.silent,
+                    validators: this.participants
+                });
+                break;
+
+            case 'poa':
+                algorithm = new ProofOfAuthority(block, {
+                    silent: this.silent,
+                    authorities: this.participants
+                });
+                break;
+
+            default:
+                return false;
+        }
+
+        if (block.hash !== algorithm.calculateHash()) {
+            return false;
+        }
+
+        switch (this.consensus) {
+            case 'pow':
+                return algorithm.meetsDifficulty(expectedPowDifficulty);
+            
+            case 'pos':
+                return algorithm.isEligibleValidator(block.validator);
+
+            case 'poa':
+                return algorithm.isAuthorized(block.validator) && algorithm.isInTurn(block.validator, block.block);
+        }
     }
 
     validationCheck(expectedPowDifficulty) {
